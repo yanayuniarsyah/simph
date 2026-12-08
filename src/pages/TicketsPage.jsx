@@ -191,7 +191,9 @@ export default function TicketsPage() {
                   <span className="badge badge-gray">{colTickets.length}</span>
                 </div>
 
-                {colTickets.map((t) => (
+                {colTickets.map((t) => {
+                  const cardWo = workOrders.find((w) => w.ticket_id === t.ticket_id && w.status === 'Handover');
+                  return (
                   <div
                     key={t.ticket_id}
                     onClick={() => setDetailTicketId(t.ticket_id)}
@@ -233,8 +235,22 @@ export default function TicketsPage() {
                         <UserPlus size={13} /> Verifikasi
                       </button>
                     )}
+                    {t.status === 'Handover' && cardWo && ['pegawai', 'admin_it', 'kepala_it'].includes(currentRole.id) && (
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        style={{ marginTop: 4 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          confirmHandover(cardWo.wo_id);
+                        }}
+                      >
+                        <CheckCircle2 size={13} /> Konfirmasi Terima
+                      </button>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
 
                 {colTickets.length === 0 && (
                   <div style={{ fontSize: 11.5, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 6px' }}>
@@ -396,16 +412,34 @@ export default function TicketsPage() {
                 </div>
               </div>
 
-              {detailTicket.status === 'Handover' && (
-                <div className="alert alert-success" style={{ fontSize: 12.5 }}>
-                  <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
-                  <div style={{ flex: 1 }}>
-                    <strong>Siap Serah Terima (Handover):</strong> Diserahkan oleh{' '}
-                    <strong>{detailTicket.assigned_tech || 'Tim IT'}</strong> kepada{' '}
-                    <strong>{detailTicket.reporter}</strong> (Pelapor).
+              {detailTicket.status === 'Handover' && (() => {
+                const detailWo = workOrders.find((w) => w.ticket_id === detailTicket.ticket_id && w.status === 'Handover');
+                return (
+                  <div className="alert alert-success" style={{ fontSize: 12.5, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
+                      <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
+                      <div>
+                        <strong>Siap Serah Terima (Handover):</strong> Diserahkan oleh{' '}
+                        <strong>{detailTicket.assigned_tech || 'Tim IT'}</strong> kepada{' '}
+                        <strong>{detailTicket.reporter}</strong> (Pelapor)
+                        {detailWo?.bast_number ? <> • BAST: <span className="mono">{detailWo.bast_number}</span></> : null}.
+                      </div>
+                    </div>
+                    {detailWo && ['pegawai', 'admin_it', 'kepala_it'].includes(currentRole.id) && (
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={() => {
+                          confirmHandover(detailWo.wo_id);
+                          setDetailTicketId(null);
+                        }}
+                      >
+                        <CheckCircle2 size={14} /> Konfirmasi Terima
+                      </button>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               <RecordChatter entityType="ticket" entityId={detailTicket.ticket_id} />
             </div>

@@ -988,6 +988,15 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint API tidak ditemukan (pastikan server SIMPH sudah di-restart).' });
 });
 
+// Serve Frontend Production Build (dist/) untuk deployment cPanel / Node.js App
+const distDir = path.resolve('dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`SIMPH Production API running on http://localhost:${PORT}`);
 });
