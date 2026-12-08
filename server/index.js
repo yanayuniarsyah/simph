@@ -6,8 +6,11 @@ import multer from 'multer';
 import XLSX from 'xlsx';
 import path from 'node:path';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { db, initDb } from './db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 initDb();
 
@@ -20,7 +23,7 @@ app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 
 // File Upload Storage (NFR-010: validasi MIME ketat & maks 10 MB)
-const uploadDir = path.resolve('server/uploads');
+const uploadDir = path.join(__dirname, 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 app.use('/uploads', express.static(uploadDir));
 
@@ -989,10 +992,10 @@ app.use('/api', (_req, res) => {
 });
 
 // Serve Frontend Production Build (dist/) untuk deployment cPanel / Node.js App
-const distDir = path.resolve('dist');
+const distDir = path.resolve(__dirname, '../dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
-  app.get('/{*splat}', (_req, res) => {
+  app.use((_req, res) => {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
